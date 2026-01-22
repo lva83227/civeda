@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成績查詢 - 中華國際技職教育交流發展協會</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", sans-serif; background-color: #f0f4f8; display: flex; justify-content: center; padding: 20px 10px; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 800px; box-sizing: border-box; }
+        .org-name { text-align: center; color: #1a508b; font-weight: bold; font-size: 1.3rem; margin-bottom: 5px; }
+        h2 { text-align: center; color: #333; margin-top: 0; margin-bottom: 25px; border-bottom: 2px solid #1a508b; padding-bottom: 10px; }
+        .input-group { margin-bottom: 15px; text-align: left; max-width: 320px; margin-left: auto; margin-right: auto; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; outline: none; }
+        input:focus { border-color: #1a508b; box-shadow: 0 0 5px rgba(26,80,139,0.2); }
+        button { display: block; margin: 25px auto; padding: 14px 60px; background-color: #1a508b; color: white; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; transition: 0.3s; width: 100%; max-width: 320px; }
+        button:hover { background-color: #0d3461; }
+        #result { margin-top: 30px; display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th, td { border: 1px solid #e0e0e0; padding: 12px; text-align: center; }
+        th { background-color: #f8f9fa; font-size: 14px; color: #333; }
+        .summary-row { background-color: #f1f5f9; font-weight: bold; }
+        .pass { color: #0056b3; font-weight: bold; }
+        .fail { color: #d93025; font-weight: bold; }
+        .low-score { color: #d93025; font-weight: bold; }
+        .info-box { background: #eef6ff; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #1a508b; }
+        .note { font-size: 12px; color: #666; margin-top: 15px; line-height: 1.6; text-align: center; }
+        @media (max-width: 600px) { th, td { padding: 8px; font-size: 13px; } }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="org-name">中華國際技職教育交流發展協會</div>
+    <h2>學員成績查詢系統</h2>
+    
+    <div class="input-group">
+        <label>學員姓名</label>
+        <input type="text" id="stuName" placeholder="請輸入姓名">
+    </div>
+    <div class="input-group">
+        <label>身分證末五碼</label>
+        <input type="text" id="idLastFive" placeholder="請輸入末五碼">
+    </div>
+    <button onclick="queryScore()">開始查詢成績</button>
+
+    <div id="result"></div>
+    <div class="note">© 中華國際技職教育交流發展協會 版權所有</div>
+</div>
+
+<script>
+    // 學員完整數據庫
+    const data = [
+        { name: "丁碧慧", idCode: "17864", examID: "職教02404G01100113", scores: [{ s: "營養規劃", a: 100, p: null }, { s: "功能醫學", a: 91, p: null }, { s: "新陳代謝", a: 85.5, p: null }, { s: "復健整脊", a: 45, p: 39 }, { s: "經絡調理", a: 42, p: 39 }, { s: "睡眠管理", a: 63, p: 18 }, { s: "芳香療法", a: 41.5, p: 22 }, { s: "身心障礙", a: 10, p: 47 }] },
+        { name: "詹雅雲", idCode: "81556", examID: "職教02501G01100117", scores: [{ s: "營養規劃", a: 100, p: null }, { s: "功能醫學", a: 70, p: null }, { s: "新陳代謝", a: 84.5, p: null }, { s: "復健整脊", a: 41, p: 40 }, { s: "經絡調理", a: 50, p: 43 }, { s: "睡眠管理", a: 54, p: 18 }, { s: "芳香療法", a: 62.5, p: 23 }, { s: "身心障礙", a: 32.5, p: 44 }] },
+        { name: "陳桂雲", idCode: "84503", examID: "職教02504G01100123", scores: [{ s: "營養規劃", a: 70, p: null }, { s: "功能醫學", a: 70, p: null }, { s: "新陳代謝", a: 64.5, p: null }, { s: "復健整脊", a: 44, p: 44 }, { s: "經絡調理", a: 38, p: 42 }, { s: "睡眠管理", a: 50, p: 20 }, { s: "芳香療法", a: 55.5, p: 25 }, { s: "身心障礙", a: 18, p: 47 }] },
+        { name: "王新惟", idCode: "60020", examID: "職教02505G01100127", scores: [{ s: "營養規劃", a: 81, p: null }, { s: "功能醫學", a: 92, p: null }, { s: "新陳代謝", a: 74, p: null }, { s: "復健整脊", a: 29, p: 36 }, { s: "經絡調理", a: 24, p: 24 }, { s: "睡眠管理", a: 37, p: 18 }, { s: "芳香療法", a: 56.5, p: 24 }, { s: "身心障礙", a: 38, p: 42 }] },
+        { name: "吳淑惠", idCode: "39342", examID: "職教02507G01100131", scores: [{ s: "營養規劃", a: 87, p: null }, { s: "功能醫學", a: 70, p: null }, { s: "新陳代謝", a: 91.5, p: null }, { s: "復健整脊", a: 42, p: 44 }, { s: "經絡調理", a: 49, p: 40 }, { s: "睡眠管理", a: 62, p: 17 }, { s: "芳香療法", a: 62.5, p: 21 }, { s: "身心障礙", a: 40.5, p: 41 }] },
+        { name: "陳志祥", idCode: "97994", examID: "職教02507G01100133", scores: [{ s: "營養規劃", a: 98, p: null }, { s: "功能醫學", a: 94, p: null }, { s: "新陳代謝", a: 92.5, p: null }, { s: "復健整脊", a: 44, p: 39 }, { s: "經絡調理", a: 36, p: 40 }, { s: "睡眠管理", a: 75, p: 18 }, { s: "芳香療法", a: 69, p: 27 }, { s: "身心障礙", a: 45.5, p: 40 }] },
+        { name: "倫沛瑄", idCode: "95181", examID: "職教02508G01100136", scores: [{ s: "營養規劃", a: 88, p: null }, { s: "功能醫學", a: 0, p: null }, { s: "新陳代謝", a: 0, p: null }, { s: "復健整脊", a: 36, p: 41 }, { s: "經絡調理", a: 40, p: 44 }, { s: "睡眠管理", a: 52, p: 18 }, { s: "芳香療法", a: 62.5, p: 28 }, { s: "身心障礙", a: 37.5, p: 44 }] },
+        { name: "王燕誼", idCode: "60816", examID: "職教02508G01100158", scores: [{ s: "營養規劃", a: 44, p: null }, { s: "功能醫學", a: 87, p: null }, { s: "text-align: center", a: 62, p: null }, { s: "復健整脊", a: 35, p: 25 }, { s: "經絡調理", a: 33, p: 19 }, { s: "睡眠管理", a: 57, p: 13 }, { s: "芳香療法", a: 50.5, p: 20 }, { s: "身心障礙", a: 16.5, p: 34 }] }
+    ];
+
+    function queryScore() {
+        const name = document.getElementById('stuName').value.trim();
+        const idLastFive = document.getElementById('idLastFive').value.trim();
+        const resultDiv = document.getElementById('result');
+        const student = data.find(s => s.name === name && s.idCode === idLastFive);
+
+        if (student) {
+            let totalSum = 0;
+            let tableRows = "";
+            let hasLowScore = false;
+
+            student.scores.forEach(item => {
+                const subTotal = (item.p !== null) ? (item.a + item.p) : item.a;
+                totalSum += subTotal;
+                let isLow = subTotal < 70;
+                if (isLow) hasLowScore = true;
+
+                tableRows += `<tr><td>${item.s}</td><td>${item.a}</td><td>${item.p !== null ? item.p : '--'}</td><td class="${isLow ? 'low-score' : ''}" style="font-weight:bold;">${subTotal}</td></tr>`;
+            });
+
+            const avg = (totalSum / 8).toFixed(2);
+            const isPassed = (avg >= 70 && !hasLowScore);
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <div class="info-box">
+                    <strong>考生編號：</strong>${student.examID}<br>
+                    <strong>學員姓名：</strong>${student.name}
+                </div>
+                <table>
+                    <thead><tr><th>科目</th><th>學科</th><th>術科</th><th>合計</th></tr></thead>
+                    <tbody>${tableRows}
+                        <tr class="summary-row"><td colspan="3">總積分</td><td>${totalSum}</td></tr>
+                        <tr class="summary-row"><td colspan="3">平均分數</td><td>${avg}</td></tr>
+                        <tr class="summary-row"><td colspan="3">最終判定</td><td class="${isPassed ? 'pass' : 'fail'}">${isPassed ? '合格' : '不合格'}</td></tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 12px; color: #d93025; margin-top:10px;">註：合計低於 70 分即判定為不合格。</p>`;
+        } else {
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p style="color:#d93025; text-align:center; font-weight:bold;">⚠️ 驗證失敗，請確認資料正確性。</p>';
+        }
+    }
+</script>
+</body>
+</html>
